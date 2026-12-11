@@ -1,4 +1,4 @@
-# VAIBHAV FIT
+# VYRO
 
 **Build strength. Track progress. Become better.**
 
@@ -14,7 +14,7 @@ A personalized, offline-first fitness app built with Expo / React Native / TypeS
 - **Activity tracker** — manual logging (steps, active minutes, calories) + honest HealthKit/Health Connect integration notes
 - **Progress analytics** — 7/30/90-day & all-time charts (gifted-charts), period-over-period comparisons, goal completion, muscle distribution
 - **Goals & challenges** — daily/weekly targets, custom goals, 6 preset + custom challenges with progress rings
-- **Profile** — Vaibhav Yadav identity, editable bio/links, photo upload, fitness info, milestones timeline
+- **Profile** — VYRO identity, editable bio/links, photo upload, fitness info, milestones timeline
 - **FitMate AI** — built-in assistant (exercise explainers, workout recommendations, progress Q&A) — works fully offline; pluggable backend architecture
 - **Settings** — dark/light/system theme, units, rest timer, notifications, haptics/sound, data export (JSON), full reset
 - **iOS-ready** — Expo Router, SQLite, Reanimated, safe-area aware, EAS build profiles for dev/preview/production
