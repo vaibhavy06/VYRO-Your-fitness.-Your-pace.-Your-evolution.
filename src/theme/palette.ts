@@ -4,59 +4,89 @@ export type ResolvedTheme = 'dark' | 'light';
 export interface Palette {
   bg: string;
   bgSecondary: string;
+  bgTertiary: string;
   card: string;
   cardElevated: string;
   border: string;
+  borderSubtle: string;
   accent: string;
   accentSoft: string;
   accentSecondary: string;
+  accentMuted: string;
   text: string;
   textSecondary: string;
   textTertiary: string;
+  textInverted: string;
   success: string;
+  successSoft: string;
   warning: string;
+  warningSoft: string;
   error: string;
+  errorSoft: string;
   onAccent: string;
   overlay: string;
+  overlayLight: string;
   tabBar: string;
+  gradientStart: string;
+  gradientEnd: string;
 }
 
 export const darkPalette: Palette = {
-  bg: '#08090C',
-  bgSecondary: '#15171C',
-  card: '#15171C',
-  cardElevated: '#202229',
-  border: '#2E323D',
-  accent: '#C6F36A',
-  accentSoft: 'rgba(198, 243, 106, 0.12)',
-  accentSecondary: '#8B9CFF',
+  bg: '#000000',
+  bgSecondary: '#0D0D0F',
+  bgTertiary: '#161618',
+  card: '#141416',
+  cardElevated: '#1C1C1E',
+  border: '#2C2C2E',
+  borderSubtle: '#38383A',
+  accent: '#32D74B',
+  accentSoft: 'rgba(50, 215, 75, 0.15)',
+  accentSecondary: '#0A84FF',
+  accentMuted: 'rgba(50, 215, 75, 0.08)',
   text: '#FFFFFF',
-  textSecondary: '#A3A6AF',
-  textTertiary: '#6B6E78',
-  success: '#7DDB9B',
-  warning: '#FFC76B',
-  error: '#FF7474',
-  onAccent: '#101114',
-  overlay: 'rgba(0,0,0,0.6)',
-  tabBar: '#15171C',
+  textSecondary: '#98989D',
+  textTertiary: '#636366',
+  textInverted: '#000000',
+  success: '#32D74B',
+  successSoft: 'rgba(50, 215, 75, 0.12)',
+  warning: '#FFD60A',
+  warningSoft: 'rgba(255, 214, 10, 0.12)',
+  error: '#FF453A',
+  errorSoft: 'rgba(255, 69, 58, 0.12)',
+  onAccent: '#000000',
+  overlay: 'rgba(0, 0, 0, 0.7)',
+  overlayLight: 'rgba(0, 0, 0, 0.4)',
+  tabBar: '#0D0D0F',
+  gradientStart: '#1C1C1E',
+  gradientEnd: '#0D0D0F',
 };
 
 export const lightPalette: Palette = {
-  bg: '#F5F5F7',
+  bg: '#F2F2F7',
   bgSecondary: '#FFFFFF',
+  bgTertiary: '#F9F9F9',
   card: '#FFFFFF',
-  cardElevated: '#EBEBEF',
-  border: '#E2E4E9',
-  accent: '#5E9E10',
-  accentSoft: 'rgba(94, 158, 16, 0.12)',
-  accentSecondary: '#4F46E5',
-  text: '#141519',
-  textSecondary: '#55585F',
-  textTertiary: '#8A8D94',
-  success: '#1E9E5A',
-  warning: '#C98A12',
-  error: '#D64545',
+  cardElevated: '#FFFFFF',
+  border: '#E5E5EA',
+  borderSubtle: '#EBEBF0',
+  accent: '#34C759',
+  accentSoft: 'rgba(52, 199, 89, 0.15)',
+  accentSecondary: '#007AFF',
+  accentMuted: 'rgba(52, 199, 89, 0.08)',
+  text: '#000000',
+  textSecondary: '#8E8E93',
+  textTertiary: '#C7C7CC',
+  textInverted: '#FFFFFF',
+  success: '#34C759',
+  successSoft: 'rgba(52, 199, 89, 0.12)',
+  warning: '#FF9500',
+  warningSoft: 'rgba(255, 149, 0, 0.12)',
+  error: '#FF3B30',
+  errorSoft: 'rgba(255, 59, 48, 0.12)',
   onAccent: '#FFFFFF',
-  overlay: 'rgba(20,21,25,0.5)',
+  overlay: 'rgba(0, 0, 0, 0.5)',
+  overlayLight: 'rgba(0, 0, 0, 0.3)',
   tabBar: '#FFFFFF',
+  gradientStart: '#FFFFFF',
+  gradientEnd: '#F2F2F7',
 };

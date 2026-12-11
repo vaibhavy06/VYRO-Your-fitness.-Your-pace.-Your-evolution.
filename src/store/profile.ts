@@ -76,7 +76,7 @@ export const useProfileStore = create<ProfileState>()(
       reset: () => set(defaultProfile),
     }),
     {
-      name: 'vaibhavfit-profile',
+      name: 'vyro-profile',
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

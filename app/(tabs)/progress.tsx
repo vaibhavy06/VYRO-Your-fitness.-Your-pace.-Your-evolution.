@@ -1,9 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { BarChart, LineChart, PieChart } from 'react-native-gifted-charts';
 import { Button, Card, Chip, EmptyState, Screen, SectionTitle, StatCard } from '../../src/components/ui';
-import { spacing, typography, useTheme } from '../../src/theme';
+import { AnimatedCard, AnimatedStatCard, FadeIn, SlideUp } from '../../src/components/AnimatedComponents';
+import { spacing, typography, useTheme, shadows } from '../../src/theme';
 import { getActivityRange, getSessions, getWorkoutDatesSince, type ActivityRow, type SessionRow } from '../../src/db/repositories';
 import { WORKOUTS } from '../../src/data/workouts';
 import { buildDailyStats, dateKey, lastNDays } from '../../src/utils/stats';
@@ -61,115 +62,129 @@ export default function ProgressScreen() {
   const hasData = totalWorkouts > 0 || totalSteps > 0;
 
   return (
-    <Screen>
-      <Text style={[typography.display, { color: t.text }]}>Progress</Text>
-      <Text style={[typography.body, { color: t.textSecondary, marginTop: 2, marginBottom: spacing.md }]}>
-        Analytics from your actual logged data
-      </Text>
+    <Screen scroll padded={false}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <FadeIn>
+          <Text style={[typography.display, { color: t.text, paddingHorizontal: spacing.lg, paddingTop: spacing.lg }]}>Progress</Text>
+          <Text style={[typography.body, { color: t.textSecondary, marginTop: 4, paddingHorizontal: spacing.lg, marginBottom: spacing.xl }]}>
+            Analytics from your actual logged data
+          </Text>
+        </FadeIn>
 
-      <View style={styles.rangeRow}>
-        {([7, 30, 90, 0] as Range[]).map((r) => (
-          <Chip key={r} label={r === 0 ? 'All' : `${r}d`} active={range === r} onPress={() => setRange(r)} />
-        ))}
-      </View>
+        <View style={styles.rangeRow}>
+          {([7, 30, 90, 0] as Range[]).map((r) => (
+            <Chip key={r} label={r === 0 ? 'All' : `${r}d`} active={range === r} onPress={() => setRange(r)} />
+          ))}
+        </View>
 
-      {!hasData ? (
-        <EmptyState
-          title="Not enough data yet"
-          message="Complete a workout or log some activity to see analytics here."
-          action={{ label: 'Start a workout', onPress: () => {} }}
-        />
-      ) : (
-        <>
-          <View style={styles.grid}>
-            <StatCard label="Workouts" value={totalWorkouts} />
-            <StatCard label="Minutes" value={totalMinutes} unit="min" />
-            <StatCard label="Calories" value={totalCalories} unit="kcal" />
-            <StatCard label="Steps" value={totalSteps.toLocaleString()} />
-          </View>
-
-          {/* Comparisons */}
-          <SectionTitle title="vs previous period" />
-          <Card>
-            <ComparisonRow label="Workouts" current={totalWorkouts} previous={prevWorkouts} />
-            <ComparisonRow label="Calories" current={totalCalories} previous={prevCalories} />
-          </Card>
-
-          {/* Frequency chart */}
-          <SectionTitle title="Workout calories — last 7 days" />
-          <Card>
-            <BarChart
-              data={chartData}
-              barWidth={20}
-              spacing={12}
-              roundedTop
-              height={110}
-              hideRules
-              yAxisThickness={0}
-              xAxisThickness={0}
-              noOfSections={3}
-              maxValue={Math.max(...chartData.map((d) => d.value), 200)}
-              yAxisTextStyle={{ color: t.textTertiary, fontSize: 10 }}
-              xAxisLabelTextStyle={{ color: t.textSecondary, fontSize: 11 }}
-              backgroundColor="transparent"
+        {!hasData ? (
+          <SlideUp delay={100}>
+            <EmptyState
+              title="Not enough data yet"
+              message="Complete a workout or log some activity to see analytics here."
+              action={{ label: 'Start a workout', onPress: () => {} }}
             />
-          </Card>
+          </SlideUp>
+        ) : (
+          <>
+            <View style={styles.grid}>
+              <AnimatedStatCard label="Workouts" value={totalWorkouts} delay={0} />
+              <AnimatedStatCard label="Minutes" value={totalMinutes} unit="min" delay={50} />
+              <AnimatedStatCard label="Calories" value={totalCalories} unit="kcal" delay={100} />
+              <AnimatedStatCard label="Steps" value={totalSteps} delay={150} />
+            </View>
 
-          {/* Active minutes trend */}
-          <SectionTitle title="Active minutes trend" />
-          <Card>
-            <LineChart
-              data={stats.slice(-14).map((d) => ({ value: d.activeMinutes + d.workoutMinutes }))}
-              color={t.accent}
-              thickness={2}
-              height={110}
-              hideRules
-              yAxisThickness={0}
-              xAxisThickness={0}
-              noOfSections={3}
-              yAxisTextStyle={{ color: t.textTertiary, fontSize: 10 }}
-              xAxisLabelTextStyle={{ color: t.textSecondary, fontSize: 10 }}
-              backgroundColor="transparent"
-              curved
-            />
-          </Card>
+            {/* Comparisons */}
+            <SlideUp delay={200}>
+              <SectionTitle title="vs previous period" />
+              <AnimatedCard>
+                <ComparisonRow label="Workouts" current={totalWorkouts} previous={prevWorkouts} />
+                <ComparisonRow label="Calories" current={totalCalories} previous={prevCalories} />
+              </AnimatedCard>
+            </SlideUp>
 
-          {/* Muscle distribution */}
-          {muscleDist.length > 0 && (
-            <>
-              <SectionTitle title="Muscle group distribution" />
-              <Card style={{ alignItems: 'center' }}>
-                <PieChart
-                  data={muscleDist.map((m, i) => ({ value: m.value, color: pieColors[i % pieColors.length], text: `${m.value}` }))}
-                  donut
-                  radius={70}
-                  innerRadius={45}
-                  centerLabelComponent={() => (
-                    <Text style={[typography.heading, { color: t.text }]}>{totalWorkouts}</Text>
-                  )}
+            {/* Frequency chart */}
+            <SlideUp delay={300}>
+              <SectionTitle title="Workout calories — last 7 days" />
+              <AnimatedCard>
+                <BarChart
+                  data={chartData}
+                  barWidth={20}
+                  spacing={12}
+                  roundedTop
+                  height={110}
+                  hideRules
+                  yAxisThickness={0}
+                  xAxisThickness={0}
+                  noOfSections={3}
+                  maxValue={Math.max(...chartData.map((d) => d.value), 200)}
+                  yAxisTextStyle={{ color: t.textTertiary, fontSize: 10 }}
+                  xAxisLabelTextStyle={{ color: t.textSecondary, fontSize: 11 }}
+                  backgroundColor="transparent"
                 />
-                <View style={styles.legend}>
-                  {muscleDist.map((m, i) => (
-                    <View key={m.name} style={styles.legendItem}>
-                      <View style={[styles.legendDot, { backgroundColor: pieColors[i % pieColors.length] }]} />
-                      <Text style={[typography.caption, { color: t.textSecondary }]}>{m.name}</Text>
-                    </View>
-                  ))}
-                </View>
-              </Card>
-            </>
-          )}
+              </AnimatedCard>
+            </SlideUp>
 
-          {/* Goal completion */}
-          <SectionTitle title="Goal completion" />
-          <Card>
-            <GoalBar label={`Weekly workouts (${profile.workoutGoalPerWeek}/wk target)`} current={totalWorkouts} target={Math.max(1, profile.workoutGoalPerWeek)} color={t.accent} />
-            <GoalBar label="Daily steps (avg)" current={Math.round(totalSteps / Math.max(1, activity.length))} target={profile.stepGoal} color={t.accentSecondary} />
-            <GoalBar label="Active minutes total" current={activeMinutes} target={profile.activeMinutesGoal * Math.max(1, activity.length)} color={t.success} />
-          </Card>
-        </>
-      )}
-      <View style={{ height: spacing.xxl }} />
+            {/* Active minutes trend */}
+            <SlideUp delay={400}>
+              <SectionTitle title="Active minutes trend" />
+              <AnimatedCard>
+                <LineChart
+                  data={stats.slice(-14).map((d) => ({ value: d.activeMinutes + d.workoutMinutes }))}
+                  color={t.accent}
+                  thickness={2}
+                  height={110}
+                  hideRules
+                  yAxisThickness={0}
+                  xAxisThickness={0}
+                  noOfSections={3}
+                  yAxisTextStyle={{ color: t.textTertiary, fontSize: 10 }}
+                  xAxisLabelTextStyle={{ color: t.textSecondary, fontSize: 10 }}
+                  backgroundColor="transparent"
+                  curved
+                />
+              </AnimatedCard>
+            </SlideUp>
+
+            {/* Muscle distribution */}
+            {muscleDist.length > 0 && (
+              <SlideUp delay={500}>
+                <SectionTitle title="Muscle group distribution" />
+                <AnimatedCard style={{ alignItems: 'center' }}>
+                  <PieChart
+                    data={muscleDist.map((m, i) => ({ value: m.value, color: pieColors[i % pieColors.length], text: `${m.value}` }))}
+                    donut
+                    radius={70}
+                    innerRadius={45}
+                    centerLabelComponent={() => (
+                      <Text style={[typography.heading, { color: t.text }]}>{totalWorkouts}</Text>
+                    )}
+                  />
+                  <View style={styles.legend}>
+                    {muscleDist.map((m, i) => (
+                      <View key={m.name} style={styles.legendItem}>
+                        <View style={[styles.legendDot, { backgroundColor: pieColors[i % pieColors.length] }]} />
+                        <Text style={[typography.caption, { color: t.textSecondary }]}>{m.name}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </AnimatedCard>
+              </SlideUp>
+            )}
+
+            {/* Goal completion */}
+            <SlideUp delay={600}>
+              <SectionTitle title="Goal completion" />
+              <AnimatedCard>
+                <GoalBar label={`Weekly workouts (${profile.workoutGoalPerWeek}/wk target)`} current={totalWorkouts} target={Math.max(1, profile.workoutGoalPerWeek)} color={t.accent} />
+                <GoalBar label="Daily steps (avg)" current={Math.round(totalSteps / Math.max(1, activity.length))} target={profile.stepGoal} color={t.accentSecondary} />
+                <GoalBar label="Active minutes total" current={activeMinutes} target={profile.activeMinutesGoal * Math.max(1, activity.length)} color={t.success} />
+              </AnimatedCard>
+            </SlideUp>
+          </>
+        )}
+        <View style={{ height: spacing.xxxxxl }} />
+      </ScrollView>
     </Screen>
   );
 }
@@ -186,7 +201,7 @@ function ComparisonRow({ label, current, previous }: { label: string; current: n
     <View style={styles.compRow}>
       <Text style={[typography.bodyStrong, { color: t.text, flex: 1 }]}>{label}</Text>
       <Text style={[typography.caption, { color: t.textSecondary }]}>{previous} → {current}</Text>
-      <Text style={[typography.caption, { color: diff >= 0 ? t.success : t.error, fontWeight: '700' }]}>
+      <Text style={[typography.captionStrong, { color: diff >= 0 ? t.success : t.error }]}>
         {diff >= 0 ? '+' : ''}{pct}%
       </Text>
     </View>
@@ -210,8 +225,8 @@ function GoalBar({ label, current, target, color }: { label: string; current: nu
 }
 
 const styles = StyleSheet.create({
-  rangeRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.lg },
+  rangeRow: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, marginBottom: spacing.xl },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingHorizontal: spacing.lg, marginBottom: spacing.xl },
   compRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm, gap: spacing.sm },
   legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.md, marginTop: spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },

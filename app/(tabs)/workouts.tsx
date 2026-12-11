@@ -2,11 +2,15 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Heart, Search, SlidersHorizontal } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Image as ExpoImage } from 'expo-image';
 import { Card, Chip, EmptyState, Screen, SectionTitle } from '../../src/components/ui';
 import { ExerciseIcon } from '../../src/components/ExerciseIcon';
-import { radius, spacing, typography, useTheme } from '../../src/theme';
+import { AnimatedCard, StaggeredContainer, FadeIn } from '../../src/components/AnimatedComponents';
+import { radius, spacing, typography, useTheme, shadows } from '../../src/theme';
 import { WORKOUTS, type Workout } from '../../src/data/workouts';
 import { EXERCISES, EQUIPMENT_LABELS, MUSCLE_LABELS, type Difficulty, type Equipment } from '../../src/data/exercises';
+import { IMAGES, workoutImage } from '../../src/data/images';
 import { getFavourites } from '../../src/db/repositories';
 
 const DIFFS: Difficulty[] = ['beginner', 'intermediate', 'advanced'];
@@ -43,47 +47,55 @@ export default function WorkoutsScreen() {
 
   return (
     <Screen>
-      <Text style={[typography.display, { color: t.text }]}>Workouts</Text>
-      <Text style={[typography.body, { color: t.textSecondary, marginTop: 2, marginBottom: spacing.lg }]}>
-        {WORKOUTS.length} routines · {EXERCISES.length} exercises
-      </Text>
+      <FadeIn>
+        <Text style={[typography.display, { color: t.text }]}>Explore</Text>
+        <Text style={[typography.body, { color: t.textSecondary, marginTop: 4, marginBottom: spacing.xl }]}>
+          {WORKOUTS.length} routines · {EXERCISES.length} exercises
+        </Text>
+      </FadeIn>
 
       {/* Search */}
-      <View style={[styles.search, { backgroundColor: t.card, borderColor: t.border }]}>
-        <Search size={18} color={t.textTertiary} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search workouts..."
-          placeholderTextColor={t.textTertiary}
-          style={[typography.body, { color: t.text, flex: 1, paddingVertical: spacing.sm }]}
-        />
-        <Pressable onPress={() => setShowFilters((s) => !s)}>
-          <SlidersHorizontal size={18} color={showFilters ? t.accent : t.textTertiary} />
-        </Pressable>
-      </View>
+      <FadeIn delay={100}>
+        <View style={[styles.search, { backgroundColor: t.card, borderColor: t.borderSubtle }]}>
+          <Search size={20} color={t.textTertiary} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search workouts..."
+            placeholderTextColor={t.textTertiary}
+            style={[typography.body, { color: t.text, flex: 1, paddingVertical: spacing.sm }]}
+          />
+          <Pressable onPress={() => setShowFilters((s) => !s)}>
+            <SlidersHorizontal size={20} color={showFilters ? t.accent : t.textTertiary} />
+          </Pressable>
+        </View>
+      </FadeIn>
 
       {/* Filters */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: spacing.md }} contentContainerStyle={{ gap: spacing.sm, paddingRight: spacing.lg }}>
-        <Chip label="All" active={focus === null && diff === null && equip === null} onPress={() => { setFocus(null); setDiff(null); setEquip(null); }} />
-        {categories.map((c) => (
-          <Chip key={c} label={MUSCLE_LABELS[c as keyof typeof MUSCLE_LABELS]} active={focus === c} onPress={() => setFocus(focus === c ? null : c)} />
-        ))}
-        {DIFFS.map((d) => (
-          <Chip key={d} label={d} active={diff === d} onPress={() => setDiff(diff === d ? null : d)} />
-        ))}
-        {EQUIP_OPTS.map((e) => (
-          <Chip key={e} label={EQUIPMENT_LABELS[e]} active={equip === e} onPress={() => setEquip(equip === e ? null : e)} />
-        ))}
-      </ScrollView>
+      <FadeIn delay={150}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: spacing.md }} contentContainerStyle={{ gap: spacing.sm, paddingRight: spacing.lg }}>
+          <Chip label="All" active={focus === null && diff === null && equip === null} onPress={() => { setFocus(null); setDiff(null); setEquip(null); }} />
+          {categories.map((c) => (
+            <Chip key={c} label={MUSCLE_LABELS[c as keyof typeof MUSCLE_LABELS]} active={focus === c} onPress={() => setFocus(focus === c ? null : c)} />
+          ))}
+          {DIFFS.map((d) => (
+            <Chip key={d} label={d} active={diff === d} onPress={() => setDiff(diff === d ? null : d)} />
+          ))}
+          {EQUIP_OPTS.map((e) => (
+            <Chip key={e} label={EQUIPMENT_LABELS[e]} active={equip === e} onPress={() => setEquip(equip === e ? null : e)} />
+          ))}
+        </ScrollView>
+      </FadeIn>
 
       {/* Favourites */}
       {favWorkouts.length > 0 && !query && (
         <>
           <SectionTitle title="Favourites" />
-          {favWorkouts.slice(0, 3).map((w) => (
-            <WorkoutRow key={w.id} workout={w} fav onPress={() => router.push(`/workout/${w.id}`)} />
-          ))}
+          <StaggeredContainer staggerDelay={50}>
+            {favWorkouts.slice(0, 3).map((w) => (
+              <WorkoutRow key={w.id} workout={w} fav onPress={() => router.push(`/workout/${w.id}`)} />
+            ))}
+          </StaggeredContainer>
         </>
       )}
 
@@ -91,7 +103,9 @@ export default function WorkoutsScreen() {
       {filtered.length === 0 ? (
         <EmptyState title="No workouts found" message="Try adjusting your search or filters." />
       ) : (
-        filtered.map((w) => <WorkoutRow key={w.id} workout={w} fav={favs.includes(w.id)} onPress={() => router.push(`/workout/${w.id}`)} />)
+        <StaggeredContainer staggerDelay={30}>
+          {filtered.map((w) => <WorkoutRow key={w.id} workout={w} fav={favs.includes(w.id)} onPress={() => router.push(`/workout/${w.id}`)} />)}
+        </StaggeredContainer>
       )}
     </Screen>
   );
@@ -100,28 +114,43 @@ export default function WorkoutsScreen() {
 export function WorkoutRow({ workout, fav, onPress }: { workout: Workout; fav?: boolean; onPress: () => void }) {
   const t = useTheme();
   const totalSets = workout.exercises.reduce((a, e) => a + e.sets, 0);
+  const workoutImg = IMAGES[workoutImage(workout)];
+
   return (
-    <Card style={styles.row} onPress={onPress}>
-      <View style={[styles.thumb, { backgroundColor: fav ? 'rgba(255,116,116,0.12)' : t.accentSoft }]}>
-        <ExerciseIcon name={EXERCISES.find((e) => e.id === workout.exercises[0]?.exerciseId)?.icon ?? 'dumbbell'} size={26} color={fav ? t.error : t.accent} />
-        {fav && <Heart size={14} color={t.error} fill={t.error} style={{ position: 'absolute', top: 6, right: 6 }} />}
+    <AnimatedCard style={styles.row} onPress={onPress}>
+      <View style={styles.imageContainer}>
+        <ExpoImage source={workoutImg} style={styles.workoutImage} contentFit="cover" />
+        <LinearGradient
+          colors={['transparent', t.overlay]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={styles.imageOverlay}
+        />
+        {fav && <Heart size={16} color={t.error} fill={t.error} style={styles.heartIcon} />}
       </View>
-      <View style={{ flex: 1 }}>
+      <View style={styles.content}>
         <Text style={[typography.bodyStrong, { color: t.text }]} numberOfLines={1}>{workout.name}</Text>
-        <Text style={[typography.caption, { color: t.textSecondary, marginTop: 2 }]} numberOfLines={1}>{workout.description}</Text>
+        <Text style={[typography.caption, { color: t.textSecondary, marginTop: 4 }]} numberOfLines={2}>{workout.description}</Text>
         <View style={styles.metaRow}>
-          <Text style={[typography.caption, { color: t.accent }]}>{workout.estimatedMinutes} min</Text>
-          <Text style={[typography.caption, { color: t.textTertiary }]}> · {workout.exercises.length} ex · {totalSets} sets</Text>
-          <Text style={[typography.caption, { color: t.textTertiary }]}> · {workout.difficulty}</Text>
+          <View style={[styles.tag, { backgroundColor: t.accentSoft }]}>
+            <Text style={[typography.captionStrong, { color: t.accent }]}>{workout.estimatedMinutes} min</Text>
+          </View>
+          <Text style={[typography.caption, { color: t.textTertiary }]}>· {workout.exercises.length} ex · {totalSets} sets</Text>
+          <Text style={[typography.caption, { color: t.textTertiary }]}>· {workout.difficulty}</Text>
         </View>
       </View>
-    </Card>
+    </AnimatedCard>
   );
 }
 
 const styles = StyleSheet.create({
-  search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm, padding: spacing.md },
-  thumb: { width: 56, height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  metaRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 4 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  row: { flexDirection: 'row', marginBottom: spacing.sm, padding: 0, overflow: 'hidden', height: 100 },
+  imageContainer: { width: 100, height: '100%', position: 'relative' },
+  workoutImage: { width: '100%', height: '100%' },
+  imageOverlay: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
+  heartIcon: { position: 'absolute', top: spacing.sm, right: spacing.sm },
+  content: { flex: 1, padding: spacing.md, justifyContent: 'center' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: spacing.sm, gap: spacing.sm },
+  tag: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.sm },
 });

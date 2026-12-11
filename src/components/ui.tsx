@@ -6,7 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { radius, spacing, typography, useTheme } from '../theme';
+import { radius, spacing, typography, useTheme, shadows } from '../theme';
 import { useSettingsStore } from '../theme';
 
 export function Screen({ children, style, scroll = true, padded = true }: {
@@ -47,6 +47,7 @@ export function Card({ children, style, onPress }: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: t.border,
     padding: spacing.lg,
+    ...shadows.sm,
   };
   if (onPress) {
     return (
@@ -76,7 +77,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, st
   const bg =
     variant === 'primary' ? t.accent :
     variant === 'secondary' ? t.cardElevated :
-    variant === 'danger' ? 'rgba(255,116,116,0.15)' : 'transparent';
+    variant === 'danger' ? t.errorSoft : 'transparent';
   const fg =
     variant === 'primary' ? t.onAccent :
     variant === 'secondary' ? t.text :
@@ -122,7 +123,7 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
       <Text style={[typography.heading, { color: t.text }]}>{title}</Text>
       {action && (
         <Pressable onPress={onAction}>
-          <Text style={[typography.caption, { color: t.accent }]}>{action}</Text>
+          <Text style={[typography.captionStrong, { color: t.accent }]}>{action}</Text>
         </Pressable>
       )}
     </View>
@@ -177,23 +178,25 @@ export function Field({ label, error, ...props }: { label: string; error?: strin
   );
 }
 
-export function ProgressRing({ progress, size = 120, stroke = 10, children }: {
+export function ProgressRing({ progress, size = 120, stroke = 10, children, color }: {
   progress: number; // 0..1
   size?: number;
   stroke?: number;
   children?: React.ReactNode;
+  color?: string;
 }) {
   const t = useTheme();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const clamped = Math.min(1, Math.max(0, progress));
+  const ringColor = color || t.accent;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={t.border} strokeWidth={stroke} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={t.borderSubtle} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2} cy={size / 2} r={r}
-          stroke={t.accent} strokeWidth={stroke} fill="none"
+          stroke={ringColor} strokeWidth={stroke} fill="none"
           strokeLinecap="round"
           strokeDasharray={`${c * clamped} ${c}`}
         />
@@ -210,22 +213,22 @@ export function Loading({ }: {}) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scrollContent: { paddingTop: spacing.lg, paddingBottom: spacing.xxxl },
+  scrollContent: { paddingTop: spacing.lg, paddingBottom: spacing.xxxxl },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    paddingVertical: spacing.md + 2,
+    paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl,
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   chip: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -236,9 +239,9 @@ const styles = StyleSheet.create({
   statCard: { flex: 1, minWidth: '45%' },
   statTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
   statValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
-  empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxxl },
+  empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxxxl },
   input: {
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
